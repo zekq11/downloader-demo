@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Void Downloader | Download Video dari Mana Saja</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0f;
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ========== ANIMATED BACKGROUND ========== */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: radial-gradient(circle at 20% 50%, rgba(100, 70, 200, 0.15), transparent 50%);
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background: radial-gradient(circle, rgba(75, 50, 150, 0.1) 0%, transparent 70%);
+            animation: rotate 30s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* ========== GLASS MORPHISM CARD ========== */
+        .glass-card {
+            background: rgba(20, 20, 40, 0.6);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            border: 1px solid rgba(100, 70, 180, 0.3);
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3);
+        }
+
+        /* ========== CONTAINER ========== */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ========== HEADER ========== */
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .logo {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #b87af0, #4c8bff, #b87af0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 2px;
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .tagline {
+            color: #8a7ac0;
+            margin-top: 10px;
+            font-size: 1.1rem;
+        }
+
+        .platform-badges {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 8px 20px;
+            background: rgba(100, 70, 180, 0.2);
+            border-radius: 50px;
+            font-size: 0.85rem;
+            border: 1px solid rgba(100, 70, 180, 0.4);
+            transition: 0.3s;
+        }
+
+        .badge:hover {
+            transform: translateY(-3px);
+            border-color: #b87af0;
+            box-shadow: 0 0 15px rgba(184, 122, 240, 0.3);
+        }
+
+        /* ========== MAIN CARD ========== */
+        .main-card {
+            padding: 40px;
+            margin-bottom: 30px;
+        }
+
+        /* URL Input */
+        .input-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .url-input {
+            flex: 1;
+            padding: 18px 24px;
+            background: #0f0f1a;
+            border: 2px solid #2a2a4a;
+            border-radius: 60px;
+            color: white;
+            font-size: 1rem;
+            font-family: monospace;
+            transition: 0.3s;
+        }
+
+        .url-input:focus {
+            outline: none;
+            border-color: #8a5cf0;
+            box-shadow: 0 0 20px rgba(138, 92, 240, 0.3);
+        }
+
+        .btn-info {
+            padding: 18px 30px;
+            background: #2a2a50;
+            border: 1px solid #5a4a8a;
+            border-radius: 60px;
+            color: #c0b0ff;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-info:hover {
+            background: #3a3a60;
+            transform: translateY(-2px);
+        }
+
+        /* Quality Selector */
+        .quality-section {
+            margin-bottom: 30px;
+        }
+
+        .quality-label {
+            color: #b59eff;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        .quality-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .quality-btn {
+            padding: 12px 24px;
+            background: #0f0f1a;
+            border: 1px solid #3a2a6a;
+            border-radius: 40px;
+            color: #c0b0ff;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: 500;
+        }
+
+        .quality-btn:hover {
+            border-color: #8a5cf0;
+            transform: translateY(-2px);
+        }
+
+        .quality-btn.active {
+            background: linear-gradient(135deg, #5e3ac0, #3a5aa0);
+            border-color: #b070ff;
+            color: white;
+            box-shadow: 0 0 15px rgba(100, 70, 200, 0.5);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn-download, .btn-audio {
+            flex: 1;
+            padding: 18px;
+            border: none;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, #5e3ac0, #3a5aa0);
+            color: white;
+            box-shadow: 0 10px 20px rgba(94, 58, 192, 0.3);
+        }
+
+        .btn-audio {
+            background: #2a2a50;
+            color: #c0b0ff;
+            border: 1px solid #5a4a8a;
+        }
+
+        .btn-download:hover, .btn-audio:hover {
+            transform: translateY(-3px);
+            filter: brightness(1.1);
+        }
+
+        /* Info Panel */
+        .info-panel {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 24px;
+            padding: 25px;
+            margin-top: 20px;
+            border-left: 4px solid #8a5cf0;
+            display: none;
+        }
+
+        .info-panel.show {
+            display: block;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .video-info {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .video-thumb {
+            width: 120px;
+            height: 120px;
+            border-radius: 16px;
+            object-fit: cover;
+            background: #1a1a2e;
+        }
+
+        .video-details {
+            flex: 1;
+        }
+
+        .video-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #e0c0ff;
+        }
+
+        .video-meta {
+            color: #8a7ac0;
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+        }
+
+        /* Status Panel */
+        .status-panel {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 24px;
+            padding: 25px;
+            margin-top: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .status-panel.show {
+            display: block;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .status-success {
+            color: #88ffaa;
+        }
+
+        .status-error {
+            color: #ff8866;
+        }
+
+        .download-link {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #5e3ac0, #3a5aa0);
+            border-radius: 40px;
+            color: white;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .download-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(100, 70, 200, 0.5);
+        }
+
+        /* History Section */
+        .history-card {
+            padding: 30px;
+        }
+
+        .history-title {
+            font-size: 1.3rem;
+            color: #b87af0;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .file-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #2a2a50;
+            transition: 0.3s;
+        }
+
+        .file-item:hover {
+            background: rgba(100, 70, 180, 0.1);
+            transform: translateX(5px);
+        }
+
+        .file-name {
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #c0b0ff;
+        }
+
+        .file-size {
+            color: #8a7ac0;
+            font-size: 0.8rem;
+        }
+
+        .file-download {
+            color: #4c8bff;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: rgba(76, 139, 255, 0.1);
+            transition: 0.3s;
+        }
+
+        .file-download:hover {
+            background: rgba(76, 139, 255, 0.2);
+        }
+
+        /* Loader */
+        .loader {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #b07aff;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #5a5a7a;
+            font-size: 0.8rem;
+            border-top: 1px solid #2a2a50;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container { padding: 20px; }
+            .main-card { padding: 25px; }
+            .logo { font-size: 2.5rem; }
+            .btn-download, .btn-audio { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">⚡ VOID DOWNLOADER</div>
+            <div class="tagline">Download video dari YouTube, TikTok, Instagram, Facebook, X</div>
+            <div class="platform-badges">
+                <span class="badge">🎬 YouTube</span>
+                <span class="badge">📱 TikTok</span>
+                <span class="badge">📸 Instagram</span>
+                <span class="badge">📘 Facebook</span>
+                <span class="badge">🐦 X (Twitter)</span>
+            </div>
+        </div>
+
+        <!-- Main Card -->
+        <div class="main-card glass-card">
+            <div class="input-group">
+                <input type="text" id="urlInput" class="url-input" placeholder="https://youtube.com/... atau https://tiktok.com/...">
+                <button id="infoBtn" class="btn-info">
+                    <i class="fas fa-info-circle"></i> Info
+                </button>
+            </div>
+
+            <div class="quality-section">
+                <div class="quality-label">🎚️ PILIH KUALITAS</div>
+                <div class="quality-buttons" id="qualityGroup">
+                    <button data-quality="best" class="quality-btn active">BEST</button>
+                    <button data-quality="1080" class="quality-btn">1080p</button>
+                    <button data-quality="720" class="quality-btn">720p</button>
+                    <button data-quality="480" class="quality-btn">480p</button>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button id="downloadVideoBtn" class="btn-download">
+                    <i class="fas fa-download"></i> DOWNLOAD VIDEO
+                </button>
+                <button id="downloadAudioBtn" class="btn-audio">
+                    <i class="fas fa-music"></i> DOWNLOAD AUDIO
+                </button>
+            </div>
+
+            <div id="infoPanel" class="info-panel"></div>
+            <div id="statusPanel" class="status-panel"></div>
+        </div>
+
+        <!-- History Card -->
+        <div class="history-card glass-card">
+            <div class="history-title">
+                <i class="fas fa-history"></i> RIWAYAT DOWNLOAD
+            </div>
+            <div id="fileList" class="file-list">
+                <div style="text-align: center; color: #8a7ac0; padding: 20px;">
+                    <i class="fas fa-spinner fa-spin"></i> Loading...
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>🔒 Download cepat & aman | Support semua platform | by VoidTeam</p>
+            <p style="margin-top: 8px;">⚠️ Gunakan untuk konten yang memiliki izin atau domain publik</p>
+        </div>
+    </div>
+
+    <script>
+        // Konfigurasi
+        const API_URL = 'http://localhost:3000';
+        let selectedQuality = 'best';
+
+        // Quality selector
+        document.querySelectorAll('.quality-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.quality-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedQuality = btn.dataset.quality;
+            });
+        });
+
+        // Show panel with animation
+        function showPanel(panelId, html, isError = false) {
+            const panel = document.getElementById(panelId);
+            panel.innerHTML = html;
+            panel.classList.add('show');
+            if (isError) {
+                panel.style.borderLeftColor = '#ff8866';
+            } else {
+                panel.style.borderLeftColor = '#8a5cf0';
+            }
+            setTimeout(() => {
+                if (panel.innerHTML === html) {
+                    panel.classList.remove('show');
+                }
+            }, 8000);
+        }
+
+        // Get video info
+        document.getElementById('infoBtn').addEventListener('click', async () => {
+            const url = document.getElementById('urlInput').value.trim();
+            if (!url) {
+                alert('Masukkan URL video!');
+                return;
+            }
+
+            const panel = document.getElementById('infoPanel');
+            panel.innerHTML = '<div style="text-align: center;"><span class="loader"></span> Mengambil informasi video...</div>';
+            panel.classList.add('show');
+
+            try {
+                const res = await fetch(`${API_URL}/api/info?url=${encodeURIComponent(url)}`);
+                const data = await res.json();
+
+                if (data.error) {
+                    showPanel('infoPanel', `<div style="color: #ff8866;">❌ ${data.error}</div>`, true);
+                } else {
+                    const duration = Math.floor(data.duration / 60) + ':' + (data.duration % 60).toString().padStart(2, '0');
+                    panel.innerHTML = `
+                        <div class="video-info">
+                            <img src="${data.thumbnail}" class="video-thumb" onerror="this.style.display='none'">
+                            <div class="video-details">
+                                <div class="video-title">📹 ${data.title}</div>
+                                <div class="video-meta">👤 ${data.uploader} | ⏱️ ${duration}</div>
+                                <div class="video-meta">📱 Platform: ${data.platform}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                showPanel('infoPanel', `<div style="color: #ff8866;">❌ Error: ${err.message}</div>`, true);
+            }
+        });
+
+        // Download function
+        async function download(mode) {
+            const url = document.getElementById('urlInput').value.trim();
+            if (!url) {
+                alert('Masukkan URL video!');
+                return;
+            }
+
+            const panel = document.getElementById('statusPanel');
+            panel.innerHTML = '<div style="text-align: center;"><span class="loader"></span> Memproses download...</div>';
+            panel.classList.add('show');
+
+            try {
+                let endpoint = mode === 'video' ? '/api/download' : '/api/audio';
+                let query = mode === 'video' ? `&quality=${selectedQuality}` : '';
+                
+                const res = await fetch(`${API_URL}${endpoint}?url=${encodeURIComponent(url)}${query}`);
+                const data = await res.json();
+
+                if (data.success) {
+                    panel.innerHTML = `
+                        <div class="status-success">
+                            <i class="fas fa-check-circle"></i> ✅ DOWNLOAD SELESAI!
+                        </div>
+                        <div style="margin-top: 15px;">
+                            📁 File: ${data.filename}<br>
+                            🎬 Kualitas: ${data.quality || 'best'}<br>
+                            📱 Platform: ${data.platform || 'Unknown'}
+                        </div>
+                        <a href="${API_URL}/downloads/${data.filename}" download class="download-link">
+                            <i class="fas fa-download"></i> KLIK UNTUK DOWNLOAD
+                        </a>
+                    `;
+                    loadFiles();
+                } else {
+                    panel.innerHTML = `<div class="status-error">❌ Gagal: ${data.error}</div>`;
+                }
+            } catch (err) {
+                panel.innerHTML = `<div class="status-error">❌ Error: ${err.message}</div>`;
+            }
+        }
+
+        document.getElementById('downloadVideoBtn').addEventListener('click', () => download('video'));
+        document.getElementById('downloadAudioBtn').addEventListener('click', () => download('audio'));
+
+        // Load file list
+        async function loadFiles() {
+            try {
+                const res = await fetch(`${API_URL}/api/files`);
+                const data = await res.json();
+                const fileList = document.getElementById('fileList');
+                
+                if (!data.files || data.files.length === 0) {
+                    fileList.innerHTML = '<div style="text-align: center; color: #8a7ac0; padding: 20px;"><i class="fas fa-folder-open"></i> Belum ada file download</div>';
+                    return;
+                }
+                
+                fileList.innerHTML = data.files.map(file => `
+                    <div class="file-item">
+                        <div>
+                            <div class="file-name"><i class="fas fa-file-video"></i> ${file.name}</div>
+                            <div class="file-size">${(file.size / 1024 / 1024).toFixed(2)} MB</div>
+                        </div>
+                        <a href="${API_URL}${file.url}" download class="file-download">
+                            <i class="fas fa-download"></i> Download
+                        </a>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Enter key
+        document.getElementById('urlInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') download('video');
+        });
+
+        // Initial load
+        loadFiles();
+    </script>
+</body>
+</html>
